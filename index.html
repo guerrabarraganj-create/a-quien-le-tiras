@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>¿A quién le tiras?</title>
+<meta name="description" content="Mini-juego de lectura de coberturas para flag football 5v5 de Flag Eaters Academy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: vestidor de Flag Eaters Academy, rápido y competitivo
+   IDEA: la pizarra del coach convertida en reto de QB contra reloj
+   PICTURE: el campo verde con la defensa pre-snap, es el tablero de juego
+   COLOUR: azul marino de la academia, pasto verde, verde lima como acento
+   TYPE: Archivo 900 para marcador y títulos, 500 para texto; LAYOUT: una columna, campo arriba, controles abajo */
+:root{color-scheme:light dark;--bg:#002244;--ink:#f4f4f2;--mute:#a5acaf;--amber:#69be28;--grass:#1e7d4f;--line:#6fc9a6;--red:#e24b4a;--ok:#5dcaa5;--card:#0d3260}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:0;padding:0 18px}
+button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:720px;margin:0 auto;padding:16px max(4vw,14px) 28px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:900;font-size:22px;letter-spacing:-.01em}.brand b{color:var(--amber)}.brand small{font-weight:700;font-size:13px;color:var(--mute);letter-spacing:.08em}
+.snd{display:flex;gap:6px}.pill{min-height:36px;padding:0 12px;white-space:nowrap;border-radius:999px;font-size:14px;font-weight:700;background:transparent;color:var(--mute);border:1.5px solid #2f5585}.pill[aria-pressed=true]{background:var(--amber);color:#002244;border-color:var(--amber)}.pill[aria-pressed=true]::before{content:"✓ "}
+h1{font-weight:900;font-size:clamp(32px,7vw,48px);line-height:1.05;margin:14px 0 4px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 14px}
+.hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.hud div{background:var(--card);border-radius:12px;padding:8px 12px}
+.hud small{display:block;color:var(--mute);font-size:13px}
+.hud strong{font-weight:900;font-size:24px}
+.timer{height:8px;background:var(--card);border-radius:8px;overflow:hidden;margin-bottom:10px}
+.timer i{display:block;height:100%;width:100%;background:var(--amber);transform-origin:left}
+</style>
+<div class="wrap">
+<div class="top"><div class="brand">FLAG <b>EATERS</b> <small>ACADEMY</small></div></div>
+<style>
+.scr[hidden]{display:none}
+.hero{position:relative;border-radius:20px;overflow:hidden;background:var(--grass);margin:16px 0 14px}
+.hero svg{display:block;width:100%;height:auto}
+.mt{margin:0 0 6px;font-size:clamp(36px,9vw,60px)}
+.tag{color:var(--mute);margin:0 0 16px}
+.mnav{display:grid;gap:10px}
+.mbtn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;background:var(--card);color:var(--ink);border:1.5px solid #2f5585;border-radius:16px;padding:0 20px;font-weight:900;font-size:20px;text-align:left}
+.mbtn span{font-weight:500;font-size:14px;color:var(--mute)}
+.mbtn.main{background:var(--amber);color:#002244;border-color:var(--amber);min-height:76px;font-size:26px}.mbtn.main span{color:#0d3260}
+.back{background:transparent;color:var(--ink);border:1.5px solid #2f5585;margin:14px 0 6px}
+.h2{font-weight:900;font-size:clamp(28px,6vw,38px);line-height:1.05;margin:8px 0 6px}
+.lvcards{display:grid;gap:10px;margin-top:12px}
+.lvc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid #2f5585;border-radius:16px;padding:16px 18px;min-height:80px}
+.lvc:hover{border-color:var(--amber)}
+.lvc b{font-size:32px;font-weight:900;color:var(--amber);min-width:2.2ch}
+.lvc strong{display:block;font-size:20px;font-weight:900}.lvc em{font-style:normal;color:var(--mute);font-size:14px}
+.lvc small{color:var(--mute);font-size:13px;text-align:right}
+.steps{counter-reset:s;list-style:none;padding:0;margin:12px 0;display:grid;gap:10px}
+.steps li{background:var(--card);border-radius:14px;padding:12px 16px 12px 56px;position:relative}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:10px;width:30px;height:30px;border-radius:50%;background:var(--amber);color:#002244;font-weight:900;display:grid;place-items:center}
+.tells{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.tells div{background:var(--card);border-radius:14px;padding:12px 16px}.tells strong{display:block;font-size:18px;font-weight:900;color:var(--amber)}.tells p{margin:4px 0 0;color:var(--mute);font-size:15px}
+.bkbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.bkbar select{flex:1;min-width:180px;min-height:44px;font:inherit;font-size:16px;background:var(--card);color:var(--ink);border:1.5px solid #2f5585;border-radius:12px;padding:0 10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{background:var(--card);color:var(--ink);border:1.5px solid #2f5585}.chip[aria-pressed=true]{background:var(--amber);color:#002244;border-color:var(--amber)}
+.bkfield{border-radius:18px;overflow:hidden;background:var(--grass)}.bkfield svg{display:block;width:100%;height:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.stats div{background:var(--card);border-radius:14px;padding:14px 16px}.stats small{display:block;color:var(--mute);font-size:13px}.stats strong{font-size:30px;font-weight:900}
+.who{margin:0 0 10px;color:var(--mute);font-size:15px}.who b{color:var(--ink)}.who button{min-height:32px;padding:0 10px;margin-left:6px;font-size:14px;background:transparent;color:var(--amber);border:1.5px solid #2f5585;border-radius:999px}
+.pform{display:grid;gap:14px;margin-top:12px}.pform label{display:grid;gap:6px;font-weight:700}
+.pform input,.pform select{min-height:48px;font:inherit;font-size:16px;font-weight:500;background:var(--card);color:var(--ink);border:1.5px solid #2f5585;border-radius:12px;padding:0 12px}
+.pform input:focus,.pform select:focus{outline:3px solid var(--amber);outline-offset:1px}
+.err{color:var(--red);margin:0;min-height:1.2em;font-size:15px}
+.send{background:var(--amber);color:#002244;font-weight:900}a.send{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;padding:0 18px;text-decoration:none}
+.gtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 10px}
+.gtop .back{margin:0}.gtop span{color:var(--mute);font-size:15px}
+</style>
+<section class="scr" id="menu">
+<div class="hero">
+<svg viewBox="0 0 640 300" aria-hidden="true">
+<g stroke="#fff" stroke-opacity=".25" stroke-width="2"><line x1="0" y1="50" x2="640" y2="50"/><line x1="0" y1="110" x2="640" y2="110"/><line x1="0" y1="170" x2="640" y2="170"/></g>
+<line x1="0" y1="215" x2="640" y2="215" stroke="#fff" stroke-width="4"/>
+<g fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="9 8" stroke-opacity=".85"><path d="M110 225 V60"/><path d="M430 225 V140 L540 70"/><path d="M540 225 V180 L380 120"/><path d="M320 225 V195 L190 185"/></g>
+<g stroke="#e24b4a" stroke-width="6" stroke-linecap="round"><path d="M200 80l20 20m0-20l-20 20M450 80l20 20m0-20l-20 20M300 135l20 20m0-20l-20 20M560 175l20 20m0-20l-20 20"/></g>
+<g fill="#e6f1fb" stroke="#0c447c" stroke-width="3"><circle cx="110" cy="225" r="15"/><circle cx="320" cy="225" r="15"/><circle cx="430" cy="225" r="15"/><circle cx="540" cy="225" r="15"/><circle cx="320" cy="268" r="15"/></g>
+<path d="M330 262 Q 450 90 520 78" fill="none" stroke="#69be28" stroke-width="3"/>
+<ellipse cx="522" cy="76" rx="16" ry="10" fill="#993c1d" stroke="#fff" stroke-width="2.5" transform="rotate(-25 522 76)"/>
+</svg>
+</div>
+<h1 class="mt">¿A quién le tiras?</h1>
+<p class="tag">El juego de lectura del QB de Flag Eaters Academy (@flag.eaters). Lee la defensa, escoge al receptor abierto y suma puntos.</p>
+<div class="mnav">
+<p class="who" id="who"></p>
+<button class="mbtn main" id="playBtn">Jugar <span>10 jugadas</span></button>
+<button class="mbtn" data-go="howto">Cómo se juega <span>Reglas y pistas</span></button>
+<button class="mbtn" data-go="book">Playbook <span id="bkcount">65 jugadas</span></button>
+<button class="mbtn" data-go="recs">Mis récords <span id="mrec">–</span></button>
+</div>
+</section>
+<section class="scr" id="perfil" hidden>
+<button class="back" data-go="menu">‹ Menú</button>
+<h2 class="h2">¿Quién va a jugar?</h2>
+<p class="tag">Tus puntos le llegan al coach con estos datos.</p>
+<form id="pform" class="pform" novalidate>
+<label>Nombre y apellido<input id="pName" autocomplete="name" maxlength="40" placeholder="Ximena López"></label>
+<label>Categoría<select id="pCat"><option value="">Escoge tu categoría</option><option>U8</option><option>U10</option><option>U12</option><option>U14</option><option>U16</option><option>Novatas</option></select></label>
+<label>Academia<input id="pAc" list="acList" maxlength="50" placeholder="Flag Eaters Academy"><datalist id="acList"><option value="Flag Eaters Academy"></option></datalist></label>
+<label>WhatsApp (10 dígitos)<input id="pWa" inputmode="tel" autocomplete="tel" maxlength="14" placeholder="8112345678"></label>
+<p class="err" id="pErr" aria-live="polite"></p>
+<button class="next" type="submit">Guardar y escoger nivel</button>
+</form>
+</section>
+<section class="scr" id="levels" hidden>
+<button class="back" data-go="menu">‹ Menú</button>
+<h2 class="h2">Escoge tu nivel</h2>
+<p class="tag">Entre más rápido contestes, más puntos. La mejor lectura vale doble.</p>
+<div class="lvcards">
+<button class="lvc" data-s="5"><b>5s</b><span><strong>Novata</strong><em>Para empezar a leer coberturas</em></span><small id="r5"></small></button>
+<button class="lvc" data-s="3"><b>3s</b><span><strong>Titular</strong><em>El ritmo de un partido</em></span><small id="r3"></small></button>
+<button class="lvc" data-s="2"><b>2s</b><span><strong>QB pro</strong><em>Para la Selección Flag Eaters</em></span><small id="r2"></small></button>
+</div>
+</section>
+<section class="scr" id="howto" hidden>
+<button class="back" data-go="menu">‹ Menú</button>
+<h2 class="h2">Cómo se juega</h2>
+<ol class="steps">
+<li>Antes del snap ves la formación, las rutas de tus receptoras y cómo está parada la defensa.</li>
+<li>Toca a la receptora que va a quedar abierta (X, H, Z o C) antes de que se acabe la barra de tiempo.</li>
+<li>Ve la jugada animada y la pista de por qué esa era la mejor lectura.</li>
+<li>Mejor lectura: puntos completos. Otra receptora abierta: mitad de puntos. 3 aciertos seguidos: +20 de bono.</li>
+</ol>
+<h2 class="h2" style="font-size:24px">Cómo reconocer la cobertura</h2>
+<div class="tells">
+<div><strong>Cover 0</strong><p>Todas pegadas a la línea y nadie atrás. Busca la ruta que cambia rápido de dirección: slant, cruce, out o flat.</p></div>
+<div><strong>Cover 2</strong><p>Dos safeties altos, uno de cada lado. Ataca el medio entre ellos o el hueco entre la esquina y el safety.</p></div>
+<div><strong>Cover 3</strong><p>Tres atrás repartidas a lo ancho y una sola abajo. Tira corto: flat, hitch, curl o cruce.</p></div>
+</div>
+</section>
+<section class="scr" id="book" hidden>
+<button class="back" data-go="menu">‹ Menú</button>
+<h2 class="h2">Playbook</h2>
+<div class="bkbar"><button class="ghost" id="bkprev" aria-label="Jugada anterior">‹</button><select id="bksel" aria-label="Escoge una jugada"></select><button class="ghost" id="bknext" aria-label="Jugada siguiente">›</button></div>
+<div class="chips" role="group" aria-label="Cobertura"><button class="chip" data-c="0">Vs Cover 0</button><button class="chip" data-c="2" aria-pressed="true">Vs Cover 2</button><button class="chip" data-c="3">Vs Cover 3</button></div>
+<div class="bkfield"><svg id="bk" viewBox="0 0 640 340" role="img" aria-label="Diagrama de la jugada"></svg></div>
+<div class="feed" id="bkwhy"></div>
+</section>
+<section class="scr" id="recs" hidden>
+<button class="back" data-go="menu">‹ Menú</button>
+<h2 class="h2">Mis récords</h2>
+<p class="tag">Se guardan en este celular.</p>
+<div class="stats" id="stats"></div>
+</section>
+<section class="scr" id="game" hidden>
+<div class="gtop"><button class="back" data-go="menu">‹ Menú</button><span id="lvname"></span></div>
+<div class="hud">
+<div><small>Jugada</small><strong id="rnd">–</strong></div>
+<div><small>Puntos</small><strong id="pts">0</strong></div>
+<div><small>Racha</small><strong id="stk">0</strong></div>
+</div>
+<div class="timer"><i id="bar"></i></div>
+<style>
+.fieldbox{position:relative;border-radius:18px;overflow:hidden;background:var(--grass)}
+.fieldbox svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.rcv{cursor:pointer}circle.hit{fill:transparent}
+.rcv:hover circle.body,.rcv:focus circle.body{stroke:var(--amber);stroke-width:4}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(0,34,68,.86);text-align:center;padding:20px}
+.overlay[hidden]{display:none}
+@media(max-width:600px){.overlay{position:relative;inset:auto;background:var(--card)}.overlay+svg,.fieldbox:has(.overlay:not([hidden])) svg{display:none}}
+.overlay h2{font-weight:900;font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0}
+.overlay p{margin:0;color:var(--mute);max-width:36ch}
+.go{background:var(--amber);color:#002244;font-weight:900;font-size:18px}
+.lvls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.lvl{background:var(--card);color:var(--ink);border:1.5px solid #2f5585}.lvl[aria-pressed=true]{outline:2px solid var(--amber)}
+</style>
+<div class="fieldbox">
+<svg id="f" viewBox="0 0 640 340" role="img" aria-label="Campo de flag football con la defensa antes del snap">
+<g stroke="#ffffff" stroke-opacity=".3" stroke-width="2"><line x1="0" y1="60" x2="640" y2="60"/><line x1="0" y1="120" x2="640" y2="120"/><line x1="0" y1="180" x2="640" y2="180"/></g>
+<line x1="0" y1="240" x2="640" y2="240" stroke="#ffffff" stroke-width="4"/>
+<g id="routes" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 7" stroke-opacity=".75"></g>
+<g id="def"></g><g id="off"></g>
+<circle id="ball" r="7" fill="#993c1d" stroke="#fff" stroke-width="2" opacity="0"/>
+</svg>
+</div>
+<style>
+.feed{margin-top:12px;background:var(--card);border-radius:14px;padding:14px 16px;min-height:96px}
+.feed h3{margin:0 0 4px;font-weight:900;font-size:22px}
+.feed p{margin:0;color:var(--mute)}
+.feed .good{color:var(--ok)}.feed .bad{color:var(--red)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.next{background:var(--amber);color:#002244;font-weight:900}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid #2f5585}
+a.ghost{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;padding:0 18px;text-decoration:none}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--mute);font-size:14px;margin-top:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:14px;height:14px;border-radius:50%;background:#e6f1fb;border:2px solid #0c447c}
+.xx{color:var(--red);font-weight:900}
+</style>
+<div class="feed" id="feed" aria-live="polite"><h3>Toca “Empezar”</h3><p>Cuando veas la defensa, toca al receptor que va a estar abierto: X, H, Z o C.</p></div>
+<div class="row" id="actions"></div>
+<div class="legend"><span><i class="dot"></i>Ofensiva (tú)</span><span><b class="xx">✕</b>Defensa</span><span>Línea blanca: línea de golpeo</span></div>
+</section>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const LAB={L:'X',S:'H',R:'Z',C:'C',Q:'QB'};
+const QB=[[320,292],[320,305]];
+const GEN=[{"n":"Flat-Corner","f":"Stack a la derecha","O":{"L":[[110,248],[85,230],[40,200]],"S":[[520,268],[520,173],[600,103]],"R":[[520,248],[520,218],[410,133]],"C":[[320,248],[320,193],[310,201]]},"t":{"0":"R","2":"S","3":"L"},"why":{"0":"Sin safety y todos al hombre: la slant de Z le gana por dentro a su marcador.","2":"La esquina se queda abajo en el flat y el safety está alto: la corner de H cae en el hueco entre los dos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de X queda libre en el piso."}},{"n":"Seam-Dig","f":"Apretada","O":{"L":[[200,248],[200,148],[235,40]],"S":[[430,248],[430,153],[280,153]],"R":[[480,248],[480,153],[385,48]],"C":[[320,248],[320,223],[600,211]]},"t":{"0":"C","2":"S","3":"C"},"why":{"0":"Sin safety y todos al hombre: el cruce de C cruza el campo y su marcador no lo alcanza.","2":"En Cover 2 nadie cuida el medio por debajo: la dig de H se sienta sola.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la cruce de C queda libre en el piso."}},{"n":"Out-Post","f":"Apretada","O":{"L":[[200,248],[200,158],[70,158]],"S":[[430,248],[430,153],[335,48]],"R":[[480,248],[480,148],[445,40]],"C":[[320,248],[320,193],[330,201]]},"t":{"0":"L","2":"S","3":"L"},"why":{"0":"Sin safety y todos al hombre: el out de X corre hacia la banda y su marcador llega tarde.","2":"Los dos safeties se abren y la ruta post de H entra justo en medio de ellos.","3":"El hook se queda en medio y los profundos están altos: la out de X cae en el nivel medio libre."}},{"n":"Post-Seam","f":"Abierta 2x2","O":{"L":[[90,248],[90,153],[185,48]],"S":[[220,248],[220,148],[255,40]],"R":[[550,248],[550,193],[540,201]],"C":[[320,248],[320,223],[40,211]]},"t":{"0":"C","2":"S","3":"C"},"why":{"0":"Sin safety y todos al hombre: el cruce de C cruza el campo y su marcador no lo alcanza.","2":"Los dos safeties se abren y la ruta seam de H entra justo en medio de ellos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la cruce de C queda libre en el piso."}},{"n":"Slant-Out","f":"Apretada","O":{"L":[[200,248],[200,218],[310,133]],"S":[[430,248],[430,158],[560,158]],"R":[[480,248],[480,153],[385,48]],"C":[[320,248],[320,193],[330,201]]},"t":{"0":"L","2":"L","3":"S"},"why":{"0":"Sin safety y todos al hombre: la slant de X le gana por dentro a su marcador.","2":"En Cover 2 nadie cuida el medio por debajo: la slant de X se sienta sola.","3":"El hook se queda en medio y los profundos están altos: la out de H cae en el nivel medio libre."}},{"n":"Slant-Corner","f":"Stack a la derecha","O":{"L":[[110,248],[110,218],[220,133]],"S":[[520,268],[520,173],[600,103]],"R":[[520,248],[520,143],[502,155]],"C":[[320,248],[295,230],[95,200]]},"t":{"0":"L","2":"S","3":"C"},"why":{"0":"Sin safety y todos al hombre: la slant de X le gana por dentro a su marcador.","2":"La esquina se queda abajo en el flat y el safety está alto: la corner de H cae en el hueco entre los dos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de C queda libre en el piso."}},{"n":"Curl-Corner","f":"Abierta 2x2","O":{"L":[[90,248],[90,143],[108,155]],"S":[[220,248],[220,153],[120,83]],"R":[[550,248],[600,236],[600,46]],"C":[[320,248],[320,223],[40,211]]},"t":{"0":"C","2":"R","3":"C"},"why":{"0":"Sin safety y todos al hombre: el cruce de C cruza el campo y su marcador no lo alcanza.","2":"La esquina se queda abajo en el flat y el safety está alto: la wheel de Z cae en el hueco entre los dos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la cruce de C queda libre en el piso."}},{"n":"Wheel-Post","f":"Abierta 2x2","O":{"L":[[90,248],[40,236],[40,46]],"S":[[220,248],[220,153],[315,48]],"R":[[550,248],[550,143],[532,155]],"C":[[320,248],[320,223],[40,211]]},"t":{"0":"C","2":"S","3":"C"},"why":{"0":"Sin safety y todos al hombre: el cruce de C cruza el campo y su marcador no lo alcanza.","2":"Los dos safeties se abren y la ruta post de H entra justo en medio de ellos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la cruce de C queda libre en el piso."}},{"n":"Flat-Corner","f":"Abierta 2x2","O":{"L":[[90,248],[65,230],[40,200]],"S":[[220,248],[220,153],[120,83]],"R":[[550,248],[550,153],[400,153]],"C":[[320,248],[320,148],[285,40]]},"t":{"0":"L","2":"C","3":"L"},"why":{"0":"Sin safety y todos al hombre: el flat de X corre hacia la banda y su marcador llega tarde.","2":"Los dos safeties se abren y la ruta seam de C entra justo en medio de ellos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de X queda libre en el piso."}},{"n":"Corner-Flat","f":"Abierta 2x2","O":{"L":[[90,248],[90,153],[40,83]],"S":[[220,248],[195,230],[40,200]],"R":[[550,248],[550,223],[250,211]],"C":[[320,248],[320,193],[330,201]]},"t":{"0":"R","2":"L","3":"S"},"why":{"0":"Sin safety y todos al hombre: el cruce de Z cruza el campo y su marcador no lo alcanza.","2":"La esquina se queda abajo en el flat y el safety está alto: la corner de X cae en el hueco entre los dos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de H queda libre en el piso."}},{"n":"Wheel-Seam","f":"Doble a la izquierda","O":{"L":[[110,248],[40,236],[40,46]],"S":[[200,248],[200,148],[235,40]],"R":[[540,248],[565,230],[600,200]],"C":[[320,248],[320,193],[310,201]]},"t":{"0":"R","2":"L","3":"R"},"why":{"0":"Sin safety y todos al hombre: el flat de Z corre hacia la banda y su marcador llega tarde.","2":"La esquina se queda abajo en el flat y el safety está alto: la wheel de X cae en el hueco entre los dos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de Z queda libre en el piso."}},{"n":"Curl-Flat","f":"Abierta 2x2","O":{"L":[[90,248],[90,143],[108,155]],"S":[[220,248],[195,230],[40,200]],"R":[[550,248],[600,236],[600,46]],"C":[[320,248],[320,193],[330,201]]},"t":{"0":"S","2":"R","3":"S"},"why":{"0":"Sin safety y todos al hombre: el flat de H corre hacia la banda y su marcador llega tarde.","2":"La esquina se queda abajo en el flat y el safety está alto: la wheel de Z cae en el hueco entre los dos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de H queda libre en el piso."}},{"n":"Dig-Out","f":"Stack a la derecha","O":{"L":[[110,248],[110,153],[260,153]],"S":[[520,268],[520,178],[600,178]],"R":[[520,248],[520,153],[425,48]],"C":[[320,248],[320,223],[40,211]]},"t":{"0":"C","2":"L","3":"C"},"why":{"0":"Sin safety y todos al hombre: el cruce de C cruza el campo y su marcador no lo alcanza.","2":"En Cover 2 nadie cuida el medio por debajo: la dig de X se sienta sola.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la cruce de C queda libre en el piso."}},{"n":"Flat-Post","f":"Stack a la derecha","O":{"L":[[110,248],[85,230],[40,200]],"S":[[520,268],[520,173],[425,68]],"R":[[520,248],[520,143],[502,155]],"C":[[320,248],[320,148],[355,40]]},"t":{"0":"L","2":"C","3":"L"},"why":{"0":"Sin safety y todos al hombre: el flat de X corre hacia la banda y su marcador llega tarde.","2":"Los dos safeties se abren y la ruta seam de C entra justo en medio de ellos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de X queda libre en el piso."}},{"n":"Slant-Hitch","f":"Apretada","O":{"L":[[200,248],[200,218],[310,133]],"S":[[430,248],[430,193],[420,201]],"R":[[480,248],[480,148],[445,40]],"C":[[320,248],[295,230],[95,200]]},"t":{"0":"L","2":"L","3":"C"},"why":{"0":"Sin safety y todos al hombre: la slant de X le gana por dentro a su marcador.","2":"En Cover 2 nadie cuida el medio por debajo: la slant de X se sienta sola.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de C queda libre en el piso."}},{"n":"Wheel-Out","f":"Doble a la izquierda","O":{"L":[[110,248],[40,236],[40,46]],"S":[[200,248],[200,158],[70,158]],"R":[[540,248],[540,40]],"C":[[320,248],[320,223],[600,211]]},"t":{"0":"C","2":"L","3":"C"},"why":{"0":"Sin safety y todos al hombre: el cruce de C cruza el campo y su marcador no lo alcanza.","2":"La esquina se queda abajo en el flat y el safety está alto: la wheel de X cae en el hueco entre los dos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la cruce de C queda libre en el piso."}},{"n":"Wheel-Curl","f":"Trips a la derecha","O":{"L":[[500,248],[570,236],[600,46]],"S":[[430,248],[430,143],[412,155]],"R":[[575,248],[575,158],[600,158]],"C":[[320,248],[320,193],[310,201]]},"t":{"0":"R","2":"L","3":"R"},"why":{"0":"Sin safety y todos al hombre: el out de Z corre hacia la banda y su marcador llega tarde.","2":"La esquina se queda abajo en el flat y el safety está alto: la wheel de X cae en el hueco entre los dos.","3":"El hook se queda en medio y los profundos están altos: la out de Z cae en el nivel medio libre."}},{"n":"Post-Cruce","f":"Doble a la derecha","O":{"L":[[110,248],[110,153],[205,48]],"S":[[440,248],[440,223],[140,211]],"R":[[560,248],[560,158],[600,158]],"C":[[320,248],[320,148],[355,40]]},"t":{"0":"S","2":"C","3":"S"},"why":{"0":"Sin safety y todos al hombre: el cruce de H cruza el campo y su marcador no lo alcanza.","2":"Los dos safeties se abren y la ruta seam de C entra justo en medio de ellos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la cruce de H queda libre en el piso."}},{"n":"Cruce-Seam","f":"Stack a la derecha","O":{"L":[[110,248],[110,223],[410,211]],"S":[[520,268],[520,168],[485,60]],"R":[[520,248],[545,230],[600,200]],"C":[[320,248],[320,193],[310,201]]},"t":{"0":"L","2":"L","3":"R"},"why":{"0":"Sin safety y todos al hombre: el cruce de X cruza el campo y su marcador no lo alcanza.","2":"En Cover 2 nadie cuida el medio por debajo: la cruce de X se sienta sola.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de Z queda libre en el piso."}},{"n":"Vertical-Slant","f":"Stack a la derecha","O":{"L":[[110,248],[110,40]],"S":[[520,268],[520,238],[410,153]],"R":[[520,248],[520,158],[600,158]],"C":[[320,248],[320,193],[330,201]]},"t":{"0":"S","2":"S","3":"R"},"why":{"0":"Sin safety y todos al hombre: la slant de H le gana por dentro a su marcador.","2":"En Cover 2 nadie cuida el medio por debajo: la slant de H se sienta sola.","3":"El hook se queda en medio y los profundos están altos: la out de Z cae en el nivel medio libre."}},{"n":"Cruce-Wheel","f":"Abierta 2x2","O":{"L":[[90,248],[90,223],[390,211]],"S":[[220,248],[150,236],[55,46]],"R":[[550,248],[550,158],[600,158]],"C":[[320,248],[320,193],[310,201]]},"t":{"0":"L","2":"S","3":"R"},"why":{"0":"Sin safety y todos al hombre: el cruce de X cruza el campo y su marcador no lo alcanza.","2":"La esquina se queda abajo en el flat y el safety está alto: la wheel de H cae en el hueco entre los dos.","3":"El hook se queda en medio y los profundos están altos: la out de Z cae en el nivel medio libre."}},{"n":"Flat-Hitch","f":"Doble a la izquierda","O":{"L":[[110,248],[85,230],[40,200]],"S":[[200,248],[200,193],[210,201]],"R":[[540,248],[540,218],[430,133]],"C":[[320,248],[320,148],[355,40]]},"t":{"0":"R","2":"C","3":"L"},"why":{"0":"Sin safety y todos al hombre: la slant de Z le gana por dentro a su marcador.","2":"Los dos safeties se abren y la ruta seam de C entra justo en medio de ellos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de X queda libre en el piso."}},{"n":"Slant-Hitch","f":"Abierta 2x2","O":{"L":[[90,248],[90,218],[200,133]],"S":[[220,248],[220,193],[230,201]],"R":[[550,248],[575,230],[600,200]],"C":[[320,248],[320,148],[355,40]]},"t":{"0":"L","2":"C","3":"R"},"why":{"0":"Sin safety y todos al hombre: la slant de X le gana por dentro a su marcador.","2":"Los dos safeties se abren y la ruta seam de C entra justo en medio de ellos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de Z queda libre en el piso."}},{"n":"Out-Post","f":"Doble a la derecha","O":{"L":[[110,248],[110,158],[40,158]],"S":[[440,248],[440,153],[345,48]],"R":[[560,248],[560,153],[410,153]],"C":[[320,248],[320,143],[338,155]]},"t":{"0":"L","2":"S","3":"L"},"why":{"0":"Sin safety y todos al hombre: el out de X corre hacia la banda y su marcador llega tarde.","2":"Los dos safeties se abren y la ruta post de H entra justo en medio de ellos.","3":"El hook se queda en medio y los profundos están altos: la out de X cae en el nivel medio libre."}},{"n":"Vertical-Flat","f":"Apretada","O":{"L":[[200,248],[200,40]],"S":[[430,248],[455,230],[600,200]],"R":[[480,248],[480,218],[370,133]],"C":[[320,248],[320,193],[310,201]]},"t":{"0":"R","2":"R","3":"S"},"why":{"0":"Sin safety y todos al hombre: la slant de Z le gana por dentro a su marcador.","2":"En Cover 2 nadie cuida el medio por debajo: la slant de Z se sienta sola.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de H queda libre en el piso."}},{"n":"Vertical-Out","f":"Doble a la derecha","O":{"L":[[110,248],[110,40]],"S":[[440,248],[440,158],[570,158]],"R":[[560,248],[560,218],[450,133]],"C":[[320,248],[320,148],[355,40]]},"t":{"0":"R","2":"C","3":"S"},"why":{"0":"Sin safety y todos al hombre: la slant de Z le gana por dentro a su marcador.","2":"Los dos safeties se abren y la ruta seam de C entra justo en medio de ellos.","3":"El hook se queda en medio y los profundos están altos: la out de H cae en el nivel medio libre."}},{"n":"Seam-Post","f":"Apretada","O":{"L":[[200,248],[200,148],[235,40]],"S":[[430,248],[430,153],[335,48]],"R":[[480,248],[480,143],[462,155]],"C":[[320,248],[320,223],[600,211]]},"t":{"0":"C","2":"S","3":"C"},"why":{"0":"Sin safety y todos al hombre: el cruce de C cruza el campo y su marcador no lo alcanza.","2":"Los dos safeties se abren y la ruta post de H entra justo en medio de ellos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la cruce de C queda libre en el piso."}},{"n":"Curl-Post","f":"Doble a la izquierda","O":{"L":[[110,248],[110,143],[128,155]],"S":[[200,248],[200,153],[295,48]],"R":[[540,248],[565,230],[600,200]],"C":[[320,248],[320,193],[310,201]]},"t":{"0":"R","2":"S","3":"R"},"why":{"0":"Sin safety y todos al hombre: el flat de Z corre hacia la banda y su marcador llega tarde.","2":"Los dos safeties se abren y la ruta post de H entra justo en medio de ellos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de Z queda libre en el piso."}},{"n":"Vertical-Hitch","f":"Abierta 2x2","O":{"L":[[90,248],[90,40]],"S":[[220,248],[220,193],[230,201]],"R":[[550,248],[550,153],[455,48]],"C":[[320,248],[320,223],[40,211]]},"t":{"0":"C","2":"S","3":"C"},"why":{"0":"Sin safety y todos al hombre: el cruce de C cruza el campo y su marcador no lo alcanza.","2":"En Cover 2 nadie cuida el medio por debajo: la hitch de H se sienta sola.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la cruce de C queda libre en el piso."}},{"n":"Post-Flat","f":"Stack a la derecha","O":{"L":[[110,248],[110,153],[205,48]],"S":[[520,268],[545,250],[600,220]],"R":[[520,248],[520,143],[502,155]],"C":[[320,248],[320,148],[285,40]]},"t":{"0":"S","2":"C","3":"S"},"why":{"0":"Sin safety y todos al hombre: el flat de H corre hacia la banda y su marcador llega tarde.","2":"Los dos safeties se abren y la ruta seam de C entra justo en medio de ellos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de H queda libre en el piso."}},{"n":"Vertical-Flat","f":"Trips a la derecha","O":{"L":[[500,248],[500,40]],"S":[[430,248],[455,230],[600,200]],"R":[[575,248],[575,223],[275,211]],"C":[[320,248],[320,148],[285,40]]},"t":{"0":"R","2":"C","3":"S"},"why":{"0":"Sin safety y todos al hombre: el cruce de Z cruza el campo y su marcador no lo alcanza.","2":"Los dos safeties se abren y la ruta seam de C entra justo en medio de ellos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de H queda libre en el piso."}},{"n":"Hitch-Post","f":"Trips a la derecha","O":{"L":[[500,248],[500,193],[490,201]],"S":[[430,248],[430,153],[335,48]],"R":[[575,248],[600,236],[600,46]],"C":[[320,248],[320,143],[302,155]]},"t":{"0":"S","2":"S","3":"L"},"why":{"0":"Sin safety y todos al hombre: el cambio de dirección de la post de H deja atrás a su marcador.","2":"Los dos safeties se abren y la ruta post de H entra justo en medio de ellos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la hitch de X queda libre en el piso."}},{"n":"Hitch-Post","f":"Trips a la derecha","O":{"L":[[500,248],[500,193],[490,201]],"S":[[430,248],[430,153],[335,48]],"R":[[575,248],[575,153],[425,153]],"C":[[320,248],[295,230],[95,200]]},"t":{"0":"C","2":"S","3":"C"},"why":{"0":"Sin safety y todos al hombre: el flat de C corre hacia la banda y su marcador llega tarde.","2":"Los dos safeties se abren y la ruta post de H entra justo en medio de ellos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de C queda libre en el piso."}},{"n":"Out-Vertical","f":"Bunch a la derecha","O":{"L":[[490,268],[490,178],[600,178]],"S":[[455,248],[455,40]],"R":[[530,248],[600,236],[600,46]],"C":[[320,248],[320,193],[330,201]]},"t":{"0":"L","2":"R","3":"L"},"why":{"0":"Sin safety y todos al hombre: el out de X corre hacia la banda y su marcador llega tarde.","2":"La esquina se queda abajo en el flat y el safety está alto: la wheel de Z cae en el hueco entre los dos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la out de X queda libre en el piso."}},{"n":"Dig-Vertical","f":"Trips a la derecha","O":{"L":[[500,248],[500,153],[350,153]],"S":[[430,248],[430,40]],"R":[[575,248],[575,218],[465,133]],"C":[[320,248],[295,230],[95,200]]},"t":{"0":"R","2":"L","3":"C"},"why":{"0":"Sin safety y todos al hombre: la slant de Z le gana por dentro a su marcador.","2":"En Cover 2 nadie cuida el medio por debajo: la dig de X se sienta sola.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de C queda libre en el piso."}},{"n":"Post-Slant","f":"Doble a la izquierda","O":{"L":[[110,248],[110,153],[205,48]],"S":[[200,248],[200,218],[310,133]],"R":[[540,248],[565,230],[600,200]],"C":[[320,248],[320,193],[330,201]]},"t":{"0":"S","2":"S","3":"R"},"why":{"0":"Sin safety y todos al hombre: la slant de H le gana por dentro a su marcador.","2":"En Cover 2 nadie cuida el medio por debajo: la slant de H se sienta sola.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de Z queda libre en el piso."}},{"n":"Hitch-Post","f":"Trips a la derecha","O":{"L":[[500,248],[500,193],[490,201]],"S":[[430,248],[430,153],[335,48]],"R":[[575,248],[575,148],[540,40]],"C":[[320,248],[295,230],[95,200]]},"t":{"0":"C","2":"S","3":"C"},"why":{"0":"Sin safety y todos al hombre: el flat de C corre hacia la banda y su marcador llega tarde.","2":"Los dos safeties se abren y la ruta post de H entra justo en medio de ellos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de C queda libre en el piso."}},{"n":"Flat-Vertical","f":"Abierta 2x2","O":{"L":[[90,248],[65,230],[40,200]],"S":[[220,248],[220,40]],"R":[[550,248],[550,153],[400,153]],"C":[[320,248],[320,148],[355,40]]},"t":{"0":"L","2":"C","3":"L"},"why":{"0":"Sin safety y todos al hombre: el flat de X corre hacia la banda y su marcador llega tarde.","2":"Los dos safeties se abren y la ruta seam de C entra justo en medio de ellos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de X queda libre en el piso."}},{"n":"Corner-Hitch","f":"Bunch a la derecha","O":{"L":[[490,268],[490,173],[590,103]],"S":[[455,248],[455,193],[445,201]],"R":[[530,248],[530,148],[495,40]],"C":[[320,248],[320,223],[40,211]]},"t":{"0":"C","2":"L","3":"C"},"why":{"0":"Sin safety y todos al hombre: el cruce de C cruza el campo y su marcador no lo alcanza.","2":"La esquina se queda abajo en el flat y el safety está alto: la corner de X cae en el hueco entre los dos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la cruce de C queda libre en el piso."}},{"n":"Vertical-Dig","f":"Doble a la izquierda","O":{"L":[[110,248],[110,40]],"S":[[200,248],[200,153],[350,153]],"R":[[540,248],[540,193],[530,201]],"C":[[320,248],[320,223],[40,211]]},"t":{"0":"C","2":"S","3":"C"},"why":{"0":"Sin safety y todos al hombre: el cruce de C cruza el campo y su marcador no lo alcanza.","2":"En Cover 2 nadie cuida el medio por debajo: la dig de H se sienta sola.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la cruce de C queda libre en el piso."}},{"n":"Corner-Hitch","f":"Bunch a la derecha","O":{"L":[[490,268],[490,173],[590,103]],"S":[[455,248],[455,193],[445,201]],"R":[[530,248],[530,153],[380,153]],"C":[[320,248],[345,230],[545,200]]},"t":{"0":"C","2":"R","3":"C"},"why":{"0":"Sin safety y todos al hombre: el flat de C corre hacia la banda y su marcador llega tarde.","2":"En Cover 2 nadie cuida el medio por debajo: la dig de Z se sienta sola.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de C queda libre en el piso."}},{"n":"Dig-Seam","f":"Trips a la derecha","O":{"L":[[500,248],[500,153],[350,153]],"S":[[430,248],[430,148],[395,40]],"R":[[575,248],[575,143],[557,155]],"C":[[320,248],[320,223],[600,211]]},"t":{"0":"C","2":"L","3":"C"},"why":{"0":"Sin safety y todos al hombre: el cruce de C cruza el campo y su marcador no lo alcanza.","2":"En Cover 2 nadie cuida el medio por debajo: la dig de X se sienta sola.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la cruce de C queda libre en el piso."}},{"n":"Vertical-Wheel","f":"Doble a la derecha","O":{"L":[[110,248],[110,40]],"S":[[440,248],[510,236],[600,46]],"R":[[560,248],[560,143],[542,155]],"C":[[320,248],[295,230],[95,200]]},"t":{"0":"C","2":"S","3":"C"},"why":{"0":"Sin safety y todos al hombre: el flat de C corre hacia la banda y su marcador llega tarde.","2":"La esquina se queda abajo en el flat y el safety está alto: la wheel de H cae en el hueco entre los dos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de C queda libre en el piso."}},{"n":"Out-Dig","f":"Stack a la derecha","O":{"L":[[110,248],[110,158],[40,158]],"S":[[520,268],[520,173],[370,173]],"R":[[520,248],[520,40]],"C":[[320,248],[320,223],[600,211]]},"t":{"0":"C","2":"S","3":"C"},"why":{"0":"Sin safety y todos al hombre: el cruce de C cruza el campo y su marcador no lo alcanza.","2":"En Cover 2 nadie cuida el medio por debajo: la dig de H se sienta sola.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la cruce de C queda libre en el piso."}},{"n":"Out-Curl","f":"Trips a la derecha","O":{"L":[[500,248],[500,158],[600,158]],"S":[[430,248],[430,143],[412,155]],"R":[[575,248],[600,236],[600,46]],"C":[[320,248],[320,193],[310,201]]},"t":{"0":"L","2":"R","3":"L"},"why":{"0":"Sin safety y todos al hombre: el out de X corre hacia la banda y su marcador llega tarde.","2":"La esquina se queda abajo en el flat y el safety está alto: la wheel de Z cae en el hueco entre los dos.","3":"El hook se queda en medio y los profundos están altos: la out de X cae en el nivel medio libre."}},{"n":"Post-Curl","f":"Trips a la derecha","O":{"L":[[500,248],[500,153],[405,48]],"S":[[430,248],[430,143],[412,155]],"R":[[575,248],[575,153],[600,83]],"C":[[320,248],[320,223],[40,211]]},"t":{"0":"C","2":"R","3":"C"},"why":{"0":"Sin safety y todos al hombre: el cruce de C cruza el campo y su marcador no lo alcanza.","2":"La esquina se queda abajo en el flat y el safety está alto: la corner de Z cae en el hueco entre los dos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la cruce de C queda libre en el piso."}},{"n":"Cruce-Seam","f":"Bunch a la derecha","O":{"L":[[490,268],[490,243],[190,231]],"S":[[455,248],[455,148],[420,40]],"R":[[530,248],[555,230],[600,200]],"C":[[320,248],[320,143],[302,155]]},"t":{"0":"L","2":"C","3":"R"},"why":{"0":"Sin safety y todos al hombre: el cruce de X cruza el campo y su marcador no lo alcanza.","2":"En Cover 2 nadie cuida el medio por debajo: la curl de C se sienta sola.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de Z queda libre en el piso."}},{"n":"Cruce-Corner","f":"Doble a la izquierda","O":{"L":[[110,248],[110,223],[410,211]],"S":[[200,248],[200,153],[100,83]],"R":[[540,248],[540,148],[505,40]],"C":[[320,248],[295,230],[95,200]]},"t":{"0":"L","2":"L","3":"C"},"why":{"0":"Sin safety y todos al hombre: el cruce de X cruza el campo y su marcador no lo alcanza.","2":"En Cover 2 nadie cuida el medio por debajo: la cruce de X se sienta sola.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de C queda libre en el piso."}},{"n":"Vertical-Cruce","f":"Apretada","O":{"L":[[200,248],[200,40]],"S":[[430,248],[430,223],[130,211]],"R":[[480,248],[480,148],[445,40]],"C":[[320,248],[320,143],[338,155]]},"t":{"0":"S","2":"C","3":"S"},"why":{"0":"Sin safety y todos al hombre: el cruce de H cruza el campo y su marcador no lo alcanza.","2":"En Cover 2 nadie cuida el medio por debajo: la curl de C se sienta sola.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la cruce de H queda libre en el piso."}},{"n":"Seam-Flat","f":"Doble a la izquierda","O":{"L":[[110,248],[110,148],[145,40]],"S":[[200,248],[175,230],[40,200]],"R":[[540,248],[540,218],[430,133]],"C":[[320,248],[320,143],[302,155]]},"t":{"0":"R","2":"C","3":"S"},"why":{"0":"Sin safety y todos al hombre: la slant de Z le gana por dentro a su marcador.","2":"En Cover 2 nadie cuida el medio por debajo: la curl de C se sienta sola.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de H queda libre en el piso."}},{"n":"Curl-Wheel","f":"Bunch a la derecha","O":{"L":[[490,268],[490,163],[472,175]],"S":[[455,248],[525,236],[600,46]],"R":[[530,248],[530,40]],"C":[[320,248],[320,223],[600,211]]},"t":{"0":"C","2":"S","3":"C"},"why":{"0":"Sin safety y todos al hombre: el cruce de C cruza el campo y su marcador no lo alcanza.","2":"La esquina se queda abajo en el flat y el safety está alto: la wheel de H cae en el hueco entre los dos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la cruce de C queda libre en el piso."}},{"n":"Seam-Out","f":"Doble a la izquierda","O":{"L":[[110,248],[110,148],[145,40]],"S":[[200,248],[200,158],[70,158]],"R":[[540,248],[540,153],[445,48]],"C":[[320,248],[320,143],[338,155]]},"t":{"0":"S","2":"C","3":"S"},"why":{"0":"Sin safety y todos al hombre: el out de H corre hacia la banda y su marcador llega tarde.","2":"En Cover 2 nadie cuida el medio por debajo: la curl de C se sienta sola.","3":"El hook se queda en medio y los profundos están altos: la out de H cae en el nivel medio libre."}},{"n":"Flat-Seam","f":"Bunch a la derecha","O":{"L":[[490,268],[515,250],[600,220]],"S":[[455,248],[455,148],[420,40]],"R":[[530,248],[530,40]],"C":[[320,248],[320,143],[338,155]]},"t":{"0":"L","2":"C","3":"L"},"why":{"0":"Sin safety y todos al hombre: el flat de X corre hacia la banda y su marcador llega tarde.","2":"En Cover 2 nadie cuida el medio por debajo: la curl de C se sienta sola.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de X queda libre en el piso."}},{"n":"Cruce-Post","f":"Trips a la derecha","O":{"L":[[500,248],[500,223],[200,211]],"S":[[430,248],[430,153],[335,48]],"R":[[575,248],[575,40]],"C":[[320,248],[320,193],[310,201]]},"t":{"0":"L","2":"S","3":"L"},"why":{"0":"Sin safety y todos al hombre: el cruce de X cruza el campo y su marcador no lo alcanza.","2":"Los dos safeties se abren y la ruta post de H entra justo en medio de ellos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la cruce de X queda libre en el piso."}},{"n":"Seam-Cruce","f":"Abierta 2x2","O":{"L":[[90,248],[90,148],[125,40]],"S":[[220,248],[220,223],[520,211]],"R":[[550,248],[550,40]],"C":[[320,248],[320,143],[338,155]]},"t":{"0":"S","2":"C","3":"S"},"why":{"0":"Sin safety y todos al hombre: el cruce de H cruza el campo y su marcador no lo alcanza.","2":"En Cover 2 nadie cuida el medio por debajo: la curl de C se sienta sola.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la cruce de H queda libre en el piso."}},{"n":"Wheel-Flat","f":"Doble a la izquierda","O":{"L":[[110,248],[40,236],[40,46]],"S":[[200,248],[175,230],[40,200]],"R":[[540,248],[540,40]],"C":[[320,248],[320,193],[310,201]]},"t":{"0":"S","2":"L","3":"S"},"why":{"0":"Sin safety y todos al hombre: el flat de H corre hacia la banda y su marcador llega tarde.","2":"La esquina se queda abajo en el flat y el safety está alto: la wheel de X cae en el hueco entre los dos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de H queda libre en el piso."}},{"n":"Post-Wheel","f":"Doble a la derecha","O":{"L":[[110,248],[110,153],[205,48]],"S":[[440,248],[510,236],[600,46]],"R":[[560,248],[560,153],[410,153]],"C":[[320,248],[345,230],[545,200]]},"t":{"0":"C","2":"S","3":"C"},"why":{"0":"Sin safety y todos al hombre: el flat de C corre hacia la banda y su marcador llega tarde.","2":"La esquina se queda abajo en el flat y el safety está alto: la wheel de H cae en el hueco entre los dos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de C queda libre en el piso."}},{"n":"Wheel-Seam","f":"Doble a la derecha","O":{"L":[[110,248],[40,236],[40,46]],"S":[[440,248],[440,148],[405,40]],"R":[[560,248],[560,143],[542,155]],"C":[[320,248],[320,223],[600,211]]},"t":{"0":"C","2":"L","3":"C"},"why":{"0":"Sin safety y todos al hombre: el cruce de C cruza el campo y su marcador no lo alcanza.","2":"La esquina se queda abajo en el flat y el safety está alto: la wheel de X cae en el hueco entre los dos.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la cruce de C queda libre en el piso."}},{"n":"Vertical-Post","f":"Stack a la derecha","O":{"L":[[110,248],[110,40]],"S":[[520,268],[520,173],[425,68]],"R":[[520,248],[520,153],[370,153]],"C":[[320,248],[345,230],[545,200]]},"t":{"0":"C","2":"R","3":"C"},"why":{"0":"Sin safety y todos al hombre: el flat de C corre hacia la banda y su marcador llega tarde.","2":"En Cover 2 nadie cuida el medio por debajo: la dig de Z se sienta sola.","3":"Los tres profundos corren hacia atrás y solo hay un defensor abajo: la flat de C queda libre en el piso."}},{"n":"Vertical-Out","f":"Bunch a la derecha","O":{"L":[[490,268],[490,60]],"S":[[455,248],[455,158],[585,158]],"R":[[530,248],[530,153],[380,153]],"C":[[320,248],[320,143],[302,155]]},"t":{"0":"S","2":"R","3":"S"},"why":{"0":"Sin safety y todos al hombre: el out de H corre hacia la banda y su marcador llega tarde.","2":"En Cover 2 nadie cuida el medio por debajo: la dig de Z se sienta sola.","3":"El hook se queda en medio y los profundos están altos: la out de H cae en el nivel medio libre."}}];
+const PLAYS=[
+{n:'Slant-Post',f:'Doble a la derecha',O:{L:[[120,248],[120,40]],S:[[420,248],[420,150],[325,45]],R:[[540,248],[540,200],[410,120]],C:[[320,248],[320,205],[230,200]]},
+ t:{0:'R',2:'S',3:'C'},why:{0:'La slant de Z le gana por dentro a su marcador.',2:'X y Z abren a los safeties y el post de H entra justo en medio.',3:'Los profundos se alejan y el flat de C queda solo abajo.'}},
+{n:'Flood',f:'Trips a la derecha',O:{L:[[120,248],[120,150],[280,150]],S:[[440,248],[440,150],[575,150]],R:[[560,248],[560,40]],C:[[320,248],[330,228],[560,215]]},
+ t:{0:'C',2:'L',3:'C'},why:{0:'El flat de C corre a lo ancho y su marcador no lo alcanza.',2:'Nadie cuida el medio por debajo: el dig de X entra en el hueco.',3:'Z se lleva al profundo y H jala hacia afuera: el flat de C queda solo en el piso.'}},
+{n:'Smash',f:'Doble a la derecha abierta',O:{L:[[110,248],[110,215],[220,160]],S:[[470,248],[470,150],[585,80]],R:[[575,248],[575,190],[560,200]],C:[[320,248],[320,225],[140,210]]},
+ t:{0:'L',2:'S',3:'R'},why:{0:'La slant de X cruza por dentro y deja atrás a su marcador.',2:'La esquina de flat se queda con el hitch de Z: el corner de H cae detrás de ella y antes del safety.',3:'El profundo corre hacia atrás con H: el hitch corto de Z queda abierto enfrente.'}},
+{n:'Mesh',f:'Doble a la izquierda',O:{L:[[110,248],[110,225],[500,212]],S:[[220,248],[220,40]],R:[[530,248],[530,222],[150,202]],C:[[320,248],[320,170]]},
+ t:{0:'L',2:'C',3:'R'},why:{0:'Los dos cruces se tapan entre sí y el marcador de X se queda atorado.',2:'Los dos de abajo se abren a los lados: C se sienta solo en medio.',3:'El hook se queda en medio: el cruce de Z termina libre del otro lado.'}},
+{n:'Verticales',f:'Abierta 2x2',O:{L:[[100,248],[100,40]],S:[[230,248],[230,150],[290,40]],R:[[540,248],[540,40]],C:[[410,248],[410,200],[440,170]]},
+ t:{0:'S',2:'S',3:'C'},why:{0:'Sin safety, el seam de H corre solo por el medio del campo.',2:'Dos safeties no alcanzan para cuatro rutas: H rompe entre el safety y la esquina.',3:'Los tres profundos se van con las verticales: C se sienta abajo con espacio.'}},...GEN];
+const COV={
+0:{n:'Cover 0',tell:'Todos pegados a la línea, nadie atrás.'},
+2:{n:'Cover 2',tell:'Dos safeties altos, uno de cada lado.',z:[[[200,105],[160,75]],[[440,105],[480,75]],[[120,215],[110,190]],[[530,215],[530,190]]]},
+3:{n:'Cover 3',tell:'Tres atrás repartidos en todo lo ancho.',z:[[[130,115],[130,70]],[[320,95],[320,60]],[[510,115],[510,70]],[[400,215],[380,170]]]}};
+const RUSH=[[320,215],[320,262]];
+
+let AC=null,SFX=true,MUS=true,mTimer=0,mStep=0,mNext=0,master=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination)}catch(e){return null}}if(AC.state!=='running'&&AC.state!=='closed'){try{AC.resume()}catch(e){}}return AC}
+function tone(f,d,type='sine',v=.2,w=0,f2=0){const a=ac();if(!a)return;const t=a.currentTime+w,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d+.02)}
+function noise(d,v=.2,w=0,ff=2000,type='bandpass',at){const a=ac();if(!a)return;const t=at??a.currentTime+w,n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<n;i++)ch[i]=Math.random()*2-1;const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=b;f.type=type;f.frequency.value=ff;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);src.connect(f).connect(g).connect(master);src.start(t)}
+const S={
+blip:()=>SFX&&tone(660,.06,'triangle',.12),
+whistle:()=>{if(!SFX)return;const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),l=a.createOscillator(),lg=a.createGain(),g=a.createGain();o.type='triangle';o.frequency.value=2600;l.frequency.value=38;lg.gain.value=180;l.connect(lg).connect(o.frequency);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.02);g.gain.setValueAtTime(.16,t+.32);g.gain.exponentialRampToValueAtTime(0.0001,t+.4);o.connect(g).connect(master);o.start(t);l.start(t);o.stop(t+.42);l.stop(t+.42)},
+tick:()=>SFX&&tone(1250,.05,'square',.07),
+throw:()=>SFX&&noise(.55,.18,0,900,'bandpass'),
+good:()=>{if(!SFX)return;[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.18,i*.08));noise(.6,.05,.1,3000,'highpass')},
+alt:()=>{if(!SFX)return;tone(523,.18,'triangle',.16);tone(659,.25,'triangle',.16,.1)},
+bad:()=>{if(!SFX)return;tone(220,.45,'sawtooth',.13,0,90);tone(165,.45,'square',.06,.05,70)},
+record:()=>{if(!SFX)return;[[523,0],[523,.12],[523,.24],[659,.36],[784,.6],[1047,.84]].forEach(([f,w],i)=>tone(f,i>3?.4:.12,'triangle',.2,w));noise(1.2,.07,.3,4000,'highpass')},
+end:()=>{if(!SFX)return;tone(392,.2,'triangle',.16);tone(523,.35,'triangle',.16,.15)}};
+const BPM=112,STEP=60/BPM/4,BASS=[55,55,0,55,65.4,0,55,0,49,49,0,49,58.3,0,49,0];
+function mSched(){const a=AC;if(!a)return;while(mNext<a.currentTime+.12){const i=mStep%16,t=mNext,bar=Math.floor(mStep/16)%4;
+if(i===0||i===8||i===10||(bar===3&&i===14)){const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.14);g.gain.setValueAtTime(.32,t);g.gain.exponentialRampToValueAtTime(0.0001,t+.18);o.connect(g).connect(master);o.start(t);o.stop(t+.2)}
+if(i===4||i===12)noise(.14,.16,0,1800,'bandpass',t);
+if(i%2===0)noise(.03,i%4===2?.06:.035,0,8000,'highpass',t);
+const bf=BASS[i]*(bar===2?1.189:1);if(bf){const o=a.createOscillator(),g=a.createGain();o.type='sawtooth';o.frequency.value=bf;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=380;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(0.0001,t+STEP*1.8);o.connect(f).connect(g).connect(master);o.start(t);o.stop(t+STEP*2)}
+mNext+=STEP;mStep++}}
+function music(on){clearInterval(mTimer);mTimer=0;if(on&&ac()){mNext=AC.currentTime+.05;mStep=0;mTimer=setInterval(mSched,25)}}
+function wake(){const a=ac();if(!a)return;if(MUS&&!mTimer)music(true)}
+['pointerdown','touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,wake,{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden){AC.suspend()}else{try{AC.resume()}catch(e){}if(MUS)music(true)}});
+let secs=3,round=0,pts=0,stk=0,best=0,cur=null,last=-1,raf=0,t0=0,phase='idle',O={},D={};
+let REC={best:{5:0,3:0,2:0},games:0,last:0,hits:0,plays:0};try{const r=JSON.parse(localStorage.getItem('fea_recs')||'null');if(r&&r.best)REC=Object.assign(REC,r)}catch(e){}
+const LV={5:'Novata',3:'Titular',2:'QB pro'};let hits=0;
+const mir=(p,m)=>m?[640-p[0],p[1]]:p;
+const P=(a,t)=>{if(t<=0)return a[0];const n=a.length-1,s=Math.min(t*n,n-1e-9),i=Math.floor(s),f=s-i;return[a[i][0]+(a[i+1][0]-a[i][0])*f,a[i][1]+(a[i+1][1]-a[i][1])*f]};
+const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+function build(c,p,m){const pl=PLAYS[p];O={};for(const k in pl.O)O[k]=pl.O[k].map(q=>mir(q,m));O.Q=QB.map(q=>mir(q,m));D={rush:RUSH.map(q=>mir(q,m))};
+if(c===0)D.m=['L','S','R','C'].map(k=>[k,[O[k][0][0],k==='C'?190:215]]);else D.z=COV[c].z.map(z=>z.map(q=>mir(q,m)));D.dx=m?-20:20}
+function draw(e,showRoutes){
+let r='';if(showRoutes)for(const k in O){if(k==='Q')continue;r+=`<polyline points="${O[k].map(p=>p.join(',')).join(' ')}"/>`}$('routes').innerHTML=r;
+const op={};for(const k in O)op[k]=P(O[k],e);
+const dp=[P(D.rush,e)];
+if(D.m)D.m.forEach(([k,s])=>{const q=op[k];dp.push([s[0]+(q[0]+D.dx-s[0])*e,s[1]+(q[1]+24-s[1])*e])});else D.z.forEach(z=>dp.push(P(z,e)));
+$('def').innerHTML=dp.map(([x,y])=>`<g stroke="#e24b4a" stroke-width="5" stroke-linecap="round"><line x1="${x-10}" y1="${y-10}" x2="${x+10}" y2="${y+10}"/><line x1="${x+10}" y1="${y-10}" x2="${x-10}" y2="${y+10}"/></g>`).join('');
+let h='';for(const k in op){const[x,y]=op[k];const pick=k!=='Q';
+h+=`<g class="${pick?'rcv':''}" data-k="${k}" ${pick?`tabindex="0" role="button" aria-label="Tirarle a ${LAB[k]}"`:''}><circle class="hit" cx="${x}" cy="${y}" r="30"/><circle class="body" cx="${x}" cy="${y}" r="17" fill="#e6f1fb" stroke="#0c447c" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="${pick?15:12}" font-weight="900" fill="#0c447c" font-family="Archivo,sans-serif">${LAB[k]}</text></g>`}
+$('off').innerHTML=h;return op}
+function defsEnd(){const dp=[P(D.rush,1)];if(D.m)D.m.forEach(([k])=>{const q=P(O[k],1);dp.push([q[0]+D.dx,q[1]+24])});else D.z.forEach(z=>dp.push(P(z,1)));return dp}
+function sep(k){const g=P(O[k],1);return Math.min(...defsEnd().map(q=>Math.hypot(q[0]-g[0],q[1]-g[1])))}
+function hud(){$('rnd').textContent=round?`${round}/10`:'–';$('pts').textContent=pts;$('stk').textContent=stk}
+function feed(h,p,cls){const f=$('feed');f.innerHTML='';const a=document.createElement('h3');a.textContent=h;if(cls)a.className=cls;const b=document.createElement('p');b.textContent=p;f.append(a,b)}
+function actions(list){const a=$('actions');a.innerHTML='';list.forEach(x=>a.append(x))}
+function btn(txt,cls,fn){const b=document.createElement('button');b.className=cls;b.textContent=txt;b.onclick=fn;return b}
+function nextRound(){
+cancelAnimationFrame(raf);round++;hud();
+const c=[0,2,3][Math.floor(Math.random()*3)],m=Math.random()<.4;let p;do{p=Math.floor(Math.random()*PLAYS.length)}while(p===last&&PLAYS.length>1);last=p;cur={c,m,p};build(c,p,m);
+$('ball').setAttribute('opacity',0);draw(0,true);phase='read';S.whistle();let lastS=Math.ceil(secs);
+feed(`${PLAYS[p].n} · ${PLAYS[p].f}${m?' (espejo)':''}`,'Mira las rutas y la defensa. ¿Quién va a quedar abierto?');actions([]);
+t0=performance.now();const bar=$('bar');
+const tick=n=>{const u=(n-t0)/(secs*1000),rem=Math.ceil(secs*(1-u));if(phase==='read'&&rem<lastS&&rem>=1){lastS=rem;S.tick()}bar.style.transform=`scaleX(${Math.max(0,1-u)})`;if(phase!=='read')return;if(u>=1){answer(null);return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
+function answer(k){
+if(phase!=='read')return;phase='anim';cancelAnimationFrame(raf);
+const pl=PLAYS[cur.p],s={n:COV[cur.c].n,tell:COV[cur.c].tell,t:pl.t[cur.c],why:pl.why[cur.c]},ok=k===s.t,alt=!ok&&k&&cur.c!==0&&sep(k)>=100,el=(performance.now()-t0)/1000;
+if(ok)hits++;if(ok||alt){const g=Math.max(10,Math.round(100*(1-el/secs)));stk++;pts+=(alt?Math.round(g/2):g)+(stk>=3?20:0)}else stk=0;hud();
+const head=k===null?'¡Se acabó el tiempo!':ok?`¡Completo! ${s.n}`:alt?`Completo, pero la mejor era ${LAB[s.t]}. ${s.n}`:`Intercepción. Era ${s.n}`;
+const s0=performance.now();setTimeout(S.throw,1050);
+const run=n=>{const t=Math.min((n-s0)/2200,1),e=ease(t/.75);draw(e,true);
+const b=$('ball');if(t>.5){const u=ease((t-.5)/.5),q=P(O.Q,.66),g=P(O[s.t],1);b.setAttribute('cx',q[0]+(g[0]-q[0])*u);b.setAttribute('cy',q[1]+(g[1]-q[1])*u-Math.sin(u*Math.PI)*34);b.setAttribute('opacity',u<1?1:0)}
+if(t<1)raf=requestAnimationFrame(run);else{phase='done';ring(s.t);(ok?S.good:alt?S.alt:S.bad)();feed(head,`Pista: ${s.tell} ${s.why}`,ok||alt?'good':'bad');
+actions([round<10?btn('Siguiente jugada','next',nextRound):btn('Ver resultado','next',finish)])}};
+raf=requestAnimationFrame(run)}
+function ring(k){const[x,y]=P(O[k],1);$('off').insertAdjacentHTML('afterbegin',`<circle cx="${x}" cy="${y}" r="30" fill="none" stroke="#69be28" stroke-width="4"/>`)}
+const FORM='https://docs.google.com/forms/d/e/1FAIpQLSeioW-WxQlQ3fFtQvWnn19E2AGyDrW0CwXukUhBIb5k-Nd0Sg/formResponse';
+const FE={a:'1260243432',n:'593426532',c:'1216258960',w:'1333679352',l:'917994458',p:'1645994232',h:'1856560491',k:'1137536028'};
+let PL=null;try{PL=JSON.parse(localStorage.getItem('fea_player')||'null')}catch(e){}
+function whoUI(){const w=$('who');w.textContent='';if(!PL)return;w.append('Jugando como ');const b=document.createElement('b');b.textContent=`${PL.n} (${PL.c}${PL.a?' · '+PL.a:''})`;w.append(b);const c=document.createElement('button');c.textContent='Cambiar';c.onclick=()=>{fillP();show('perfil')};w.append(c)}
+function fillP(){$('pName').value=PL?PL.n:'';$('pAc').value=PL&&PL.a?PL.a:'';$('pCat').value=PL?PL.c:'';$('pWa').value=PL?PL.w:'';$('pErr').textContent=''}
+$('playBtn').onclick=()=>{S.blip();if(PL&&PL.a)show('levels');else{fillP();show('perfil')}};
+['pName','pCat','pAc','pWa'].forEach(id=>$(id).addEventListener('input',()=>$('pErr').textContent=''));
+$('pform').addEventListener('submit',e=>{e.preventDefault();const n=$('pName').value.trim().replace(/\s+/g,' '),c=$('pCat').value,a=$('pAc').value.trim().replace(/\s+/g,' '),w=$('pWa').value.replace(/\D/g,'');
+if(n.length<3){$('pErr').textContent='Escribe tu nombre y apellido.';$('pName').focus();return}
+if(!c){$('pErr').textContent='Escoge tu categoría.';$('pCat').focus();return}
+if(a.length<3){$('pErr').textContent='Escribe el nombre de tu academia.';$('pAc').focus();return}
+if(w.length!==10){$('pErr').textContent='El WhatsApp debe tener 10 dígitos.';$('pWa').focus();return}
+PL={n,c,a,w};try{localStorage.setItem('fea_player',JSON.stringify(PL))}catch(err){}whoUI();show('levels')});
+function code(){let h=7;const str=`${PL.n}|${pts}|${hits}|${secs}`;for(const ch of str)h=(h*31+ch.charCodeAt(0))>>>0;return (h%1679616).toString(36).toUpperCase().padStart(4,'0')}
+function sendLink(){const q=new URLSearchParams();q.set('entry.'+FE.n,PL.n);q.set('entry.'+FE.c,PL.c);q.set('entry.'+FE.a,PL.a||'');q.set('entry.'+FE.w,PL.w);q.set('entry.'+FE.l,LV[secs]);q.set('entry.'+FE.p,pts);q.set('entry.'+FE.h,hits);q.set('entry.'+FE.k,code());q.set('submit','Submit');
+const a=document.createElement('a');a.className='send';a.href=FORM+'?'+q.toString();a.target='_blank';a.rel='noopener';a.textContent='Enviar mi puntuación al coach';
+a.addEventListener('click',()=>{setTimeout(()=>{a.textContent='Enviada ✓';a.removeAttribute('href');a.style.opacity='.7'},50)});return a}
+function saveRec(){try{localStorage.setItem('fea_recs',JSON.stringify(REC))}catch(e){}}
+function finish(){
+const prev=REC.best[secs]||0,nr=pts>prev;if(nr)REC.best[secs]=pts;REC.games++;REC.last=pts;REC.hits+=hits;REC.plays+=10;saveRec();setTimeout(nr?S.record:S.end,300);
+const msg=pts>=900?'Nivel QB titular. Lees como coach.':pts>=600?'Buena lectura. Afina las de 2 segundos.':'Repasa las pistas y vuelve a intentarlo.';
+feed(nr?`¡Nuevo récord! ${pts} puntos`:`${pts} puntos`,`${hits} de 10 mejores lecturas. ${msg} Récord en ${LV[secs]}: ${REC.best[secs]}.`,nr?'good':'');
+const txt=`Hice ${pts} puntos en nivel ${LV[secs]} de ¿A quién le tiras? de Flag Eaters Academy 🏈 @flag.eaters`;
+const wa=document.createElement('a');wa.className='ghost';wa.href='https://wa.me/?text='+encodeURIComponent(txt);wa.textContent='Mandar por WhatsApp';wa.target='_blank';wa.rel='noopener';
+actions(PL?[sendLink(),btn('Jugar otra vez','ghost',startGame),btn('Menú','ghost',()=>show('menu')),wa]:[btn('Jugar otra vez','next',startGame),btn('Menú','ghost',()=>show('menu')),wa]);round=0;hud()}
+function startGame(){round=0;pts=0;stk=0;hits=0;hud();$('lvname').textContent=`Nivel ${LV[secs]} · ${secs} s`;show('game');nextRound()}
+$('off').addEventListener('click',e=>{const g=e.target.closest('.rcv');if(g)answer(g.dataset.k)});
+$('off').addEventListener('keydown',e=>{const g=e.target.closest('.rcv');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();answer(g.dataset.k)}});
+function show(id){cancelAnimationFrame(raf);phase='idle';document.querySelectorAll('.scr').forEach(x=>x.hidden=x.id!==id);if(id==='menu'||id==='levels'||id==='recs'){recs();whoUI()}if(id==='book')bookDraw();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){S.blip();show(b.dataset.go)}});
+document.querySelectorAll('.lvc').forEach(b=>b.onclick=()=>{secs=+b.dataset.s;startGame()});
+function recs(){const top=Math.max(REC.best[5],REC.best[3],REC.best[2]);$('mrec').textContent=top?`Mejor: ${top}`:'Aún sin jugar';
+for(const k of [5,3,2])$('r'+k).textContent=REC.best[k]?`Récord ${REC.best[k]}`:'';
+const pct=REC.plays?Math.round(100*REC.hits/REC.plays)+'%':'–';
+const st=[['Novata',REC.best[5]],['Titular',REC.best[3]],['QB pro',REC.best[2]],['Partidas',REC.games],['Última',REC.last],['Mejores lecturas',pct]];
+const box=$('stats');box.innerHTML='';st.forEach(([a,b])=>{const d=document.createElement('div');const sm=document.createElement('small');sm.textContent=a;const s2=document.createElement('strong');s2.textContent=b;d.append(sm,s2);box.append(d)})}
+let bi=0,bc=2;
+const sel=$('bksel');PLAYS.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${i+1}. ${p.n} · ${p.f}`;sel.append(o)});$('bkcount').textContent=`${PLAYS.length} jugadas`;
+sel.onchange=()=>{bi=+sel.value;bookDraw()};
+$('bkprev').onclick=()=>{bi=(bi+PLAYS.length-1)%PLAYS.length;bookDraw()};$('bknext').onclick=()=>{bi=(bi+1)%PLAYS.length;bookDraw()};
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{bc=+b.dataset.c;bookDraw()});
+function bookDraw(){
+sel.value=bi;document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c===bc));
+const pl=PLAYS[bi],t=pl.t[bc];let h='<g stroke="#fff" stroke-opacity=".3" stroke-width="2"><line x1="0" y1="60" x2="640" y2="60"/><line x1="0" y1="120" x2="640" y2="120"/><line x1="0" y1="180" x2="640" y2="180"/></g><line x1="0" y1="240" x2="640" y2="240" stroke="#fff" stroke-width="4"/>';
+for(const k in pl.O){const pts=pl.O[k],e=pts[pts.length-1],hot=k===t;
+h+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${hot?'#69be28':'#fff'}" stroke-width="${hot?4:2.5}" ${hot?'':'stroke-dasharray="7 7" stroke-opacity=".75"'}/>`;
+if(hot)h+=`<circle cx="${e[0]}" cy="${e[1]}" r="22" fill="none" stroke="#69be28" stroke-width="4"/>`}
+const dp=[[320,215]];if(bc===0)['L','S','R','C'].forEach(k=>dp.push([pl.O[k][0][0],k==='C'?190:215]));else COV[bc].z.forEach(z=>dp.push(z[0]));
+h+=dp.map(([x,y])=>`<g stroke="#e24b4a" stroke-width="5" stroke-linecap="round"><line x1="${x-10}" y1="${y-10}" x2="${x+10}" y2="${y+10}"/><line x1="${x+10}" y1="${y-10}" x2="${x-10}" y2="${y+10}"/></g>`).join('');
+const all=Object.assign({},pl.O,{Q:QB});for(const k in all){const[x,y]=all[k][0];h+=`<circle cx="${x}" cy="${y}" r="17" fill="#e6f1fb" stroke="#0c447c" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="${k==='Q'?12:15}" font-weight="900" fill="#0c447c" font-family="Archivo,sans-serif">${LAB[k]}</text>`}
+$('bk').innerHTML=h;
+const f=$('bkwhy');f.innerHTML='';const a=document.createElement('h3');a.textContent=`${COV[bc].n}: tírale a ${LAB[t]}`;a.className='good';const b=document.createElement('p');b.textContent=`${COV[bc].tell} ${pl.why[bc]}`;f.append(a,b)}
+build(2,0,false);draw(0,true);hud();show('menu');
+}
+</script>
+</body>
+</html>
